@@ -1,13 +1,10 @@
 name: CI
 
-# Public repository with a self-hosted Artic runner:
-# Restrict triggers to push and workflow_dispatch so untrusted external fork PRs
-# can never execute on the self-hosted runner. Pushes to branches in
-# GINNOV/swiftlibIFF automatically report status checks on open PRs.
 on:
   push:
-    branches:
-      - "**"
+    branches: [master]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -19,23 +16,8 @@ concurrency:
 
 jobs:
   build-and-test:
-    name: Build & Test (macOS)
-    if: github.repository == 'GINNOV/swiftlibIFF' && github.event_name != 'pull_request'
-    runs-on: [self-hosted, macOS, ARM64, artic]
-    timeout-minutes: 20
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Show Swift version
-        run: swift --version
-
-      - name: Run C ASan/UBSan Safety Tests
-        run: bash Tests/run_c_safety_tests.sh
-
-      - name: Run Swift Test Suite
-        run: swift test
-
-      - name: Build Universal Release (arm64 + x86_64)
-        run: swift build -c release --arch arm64 --arch x86_64
+    uses: GINNOV/littlethings/.github/workflows/reusable-swift-package-ci.yml@master
+    with:
+      pre_test_script: Tests/run_c_safety_tests.sh
+      run_tests: true
+      build_universal_release: true
