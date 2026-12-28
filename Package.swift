@@ -1,28 +1,40 @@
-// swift-tools-version:5.9
+// swift-tools-version: 5.9
 import PackageDescription
 
 let package = Package(
-    name: "CILBM",
+    name: "swiftlibIFF",
+    platforms: [
+        .macOS(.v13)
+    ],
     products: [
-        // This defines the single library product for this package.
-        // It correctly targets "libilbm", which is the top-level library,
-        // and explicitly declares its type as static.
         .library(
-            name: "CILBM",
-            type: .static,
-            targets: ["libilbm"]),
+            name: "SwiftLibIFF",
+            targets: ["SwiftLibIFF"]
+        ),
+        .library(
+            name: "CSafeIFF",
+            targets: ["CSafeIFF"]
+        )
     ],
     targets: [
-        // This target builds the libiff C library. It has no dependencies.
         .target(
-            name: "libiff",
-            dependencies: []
+            name: "CSafeIFF",
+            path: "Sources/CSafeIFF",
+            publicHeadersPath: "include",
+            linkerSettings: [
+                .linkedFramework("CoreGraphics"),
+                .linkedFramework("CoreFoundation")
+            ]
         ),
-        // This target builds the libilbm C library.
-        // It correctly declares its dependency on "libiff".
         .target(
-            name: "libilbm",
-            dependencies: ["libiff"]
+            name: "SwiftLibIFF",
+            dependencies: ["CSafeIFF"],
+            path: "Sources/SwiftLibIFF"
+        ),
+        .testTarget(
+            name: "SwiftLibIFFTests",
+            dependencies: ["SwiftLibIFF", "CSafeIFF"],
+            path: "Tests/SwiftLibIFFTests"
         )
     ]
 )
